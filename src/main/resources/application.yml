@@ -1,0 +1,43 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        # /movies/** -> buscador-service (descubierto vía Eureka)
+        - id: movies-route
+          uri: lb://buscador-service    # lb = LoadBalancer (Eureka)
+          predicates:
+            - Path=/movies/**
+        # /operations/** -> operador-service
+        - id: operations-route
+          uri: lb://operador-service
+          predicates:
+            - Path=/operations/**
+
+      # CORS global de desarrollo (si vas a llamar desde React en localhost)
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+
+# Eureka server
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+
+# (Opcional) Exponer health del gateway
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
